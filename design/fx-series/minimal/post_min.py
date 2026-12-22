@@ -1,5 +1,6 @@
 import cv2,numpy as np,sys,cairocffi as C,math
 from spec import *
+from grid import M,HY,TY
 tag=cv2.imread('/home/claude/HEULSUSE/res/swtdr34mz-tag.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/255
 def go(q):
     im=cv2.imread(f"min/{q['slug']}_raw.png",cv2.IMREAD_UNCHANGED).astype(np.float32)/255; a=im[...,3:]; im=im[...,:3]; h,w=im.shape[:2]; u=w/15
@@ -9,12 +10,12 @@ def go(q):
     mx=im.max(2,keepdims=True); sat=mx-im.min(2,keepdims=True); br=im*np.clip((mx-.55)/.3,0,1)*np.clip(sat/.35,0,1)
     for sg,g in ((.05,.30),(.16,.26),(.45,.20)): im=1-(1-np.clip(im,0,1))*(1-np.clip(cv2.GaussianBlur(br.astype(np.float32),(0,0),sg*u)*g,0,1))
     X=lambda x:(x+7.5)*u; Y=lambda y:(4.1-y)*u
-    iy=-3.5 if q['lay']=='L1' else -3.62
-    tw=1.62*u; th=tw*tag.shape[0]/tag.shape[1]; t=cv2.resize(tag,(int(tw),int(th)),interpolation=cv2.INTER_AREA); x0=int(X(6.62)-tw); y0=int(Y(iy)-th/2); al=t[...,3:]*.6; r=im[y0:y0+t.shape[0],x0:x0+t.shape[1]]; r[:]=r*(1-al)+np.array([.89,.92,.93])*al
+    iy=TY
+    tw=1.62*u; th=tw*tag.shape[0]/tag.shape[1]; t=cv2.resize(tag,(int(tw),int(th)),interpolation=cv2.INTER_AREA); x0=int(X(M)-tw); y0=int(Y(iy)-th/2); al=t[...,3:]*.6; r=im[y0:y0+t.shape[0],x0:x0+t.shape[1]]; r[:]=r*(1-al)+np.array([.89,.92,.93])*al
     su=C.ImageSurface(C.FORMAT_ARGB32,w,h); c=C.Context(su); cx={'L1':3.0,'L5':3.35}.get(q['lay'],0.0); rad=.155*u
     if q['lay']=='L1': cx=2.55
     col=hx(q['acc'])
-    col=(.62,.64,.66); rad*=.86; cx=3.55 if q['lay'] in('L1','L5') else 6.24; ty=iy if q['lay'] in('L1','L5') else 3.30
+    col=(.62,.64,.66); rad*=.86; cx=M-.375; ty=HY
     for k,x in enumerate((X(cx-.24),X(cx+.24))):
         c.new_path(); c.arc(x,Y(ty),rad,0,7); c.set_source_rgba(.02,.02,.025,.8); c.fill_preserve(); c.set_source_rgba(*col,.75); c.set_line_width(.022*u); c.stroke()
         if k==0: c.select_font_face('Chakra Petch',0,1); c.set_font_size(.21*u); e=c.text_extents('?'); c.move_to(x-e[4]/2,Y(ty)+.072*u); c.show_text('?')

@@ -5,6 +5,7 @@ src=src[src.index('# ---------- materials'):src.index('VAL=dict')]
 import bpy,bmesh
 from mathutils import Vector
 from spec import *
+from grid import *
 random.seed(hash(SL)%1000 if 0 else sum(map(ord,SL)))
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; W,H=15.0,8.2; D='/home/claude/gui/fonts/'
 exec(src)
@@ -112,34 +113,26 @@ slot=mat('slot',acc,.4,emit=accs,es=1.6)
 if lay=='L1': groove(-7.45,7.45,-3.10)
 if lay in('L2','L4'): groove(-7.45,7.45,-3.36)
 if lay=='L5': groove(-.55,7.45,2.02)
-if lay=='L1':
-    n=len(ks); pw=13.0
-    R=.60; ky=-1.72
-    for i,k in enumerate(ks): x=-pw/2+pw*(i+.5)/n; knob(x,ky,R,.5,rv(i)); cap(k,x,ky-1.12,pw/n-.12)
-    nw=name(X0,IY,.56,maxw=5.4); text(q['sub'],X0+nw+.36,IY-.05,.125,.215,'ChakraPetch-SemiBold',dimk,'LEFT',1.1)
-elif lay in('L2','L4'):
-    s=1 if lay=='L2' else -1; bx=s*5.05
-    nw=name(X0,3.30,.66,maxw=8); text(q['sub'],X0+nw+.32,3.21,.125,.23,'ChakraPetch-SemiBold',dimk,'LEFT',1.12)
-    knob(bx,.98,1.12,.72,.64); cap(q['big'],bx,-.92,3.6,.30)
-    n=len(ks)
-    for i,k in enumerate(ks): x=-6.5+13.0*(i+.5)/n; knob(x,-2.13,.54,.48,rv(i)); cap(k,x,-3.10,13/n-.12)
+nw=name(-M,HY,.66,maxw=6.4); text(q['sub'],-M+nw+.32,HY-.09,.125,.23,'ChakraPetch-SemiBold',dimk,'LEFT',1.1)
+if lay in('L1','L2','L4'):
+    if lay!='L1': s=1 if lay=='L2' else -1; knob(s*BX,BY,BR,.72,.64); cap(q['big'],s*BX,BL,3.0,.28)
+    xs=rowx(lay,len(ks))
+    for i,k in enumerate(ks): knob(xs[i],KY,SR,.48,rv(i)); cap(k,xs[i],LY,xs[1]-xs[0]-.14)
 elif lay=='L3':
-    nw=name(X0,3.30,.62,maxw=4.1); text(q['sub'],X0,2.72,.125,.23,'ChakraPetch-SemiBold',dimk,'LEFT',1.12)
-    for i,k in enumerate(ks):
-        x=[-5.1,-5.1,5.1,5.1][i]; y=[1.20,-1.55][i%2]; knob(x,y,.74,.52,rv(i)); cap(k,x,y-1.34,2.6)
-elif lay=='L5':
-    name(-.45,3.05,.74,maxw=5.4); text(q['sub'],-.43,2.33,.125,.23,'ChakraPetch-SemiBold',dimk,'LEFT',1.12)
-    yy=(1.10,-1.02) if q.get('extra')=='steps' else (.95,-1.62)
-    for i,k in enumerate(ks): x=[1.35,4.85][i%2]; y=yy[i//2]; knob(x,y,.56 if q.get('extra')=='steps' else .66,.5,rv(i)); cap(k,x,y-(.98 if q.get('extra')=='steps' else 1.18),2.3)
+    R=.74; e=M-ring(R)
+    for i,k in enumerate(ks): x=(-e,-e,e,e)[i]; y=(1.55,-1.25)[i%2]; knob(x,y,R,.52,rv(i)); cap(k,x,y-1.34,2.4)
+else:
+    st=q.get('extra')=='steps'; R=.58 if st else .70; a=-M+L5W+G; xs=(a+ring(R),M-ring(R)); ys=(WT-ring(R),-.42) if st else (WT-ring(R),-1.45)
+    for i,k in enumerate(ks): x=xs[i%2]; y=ys[i//2]; knob(x,y,R,.5,rv(i)); cap(k,x,y-(1.02 if st else 1.20),2.4)
 ex=q.get('extra')
 ex=q.get('extra')
 if ex=='steps':
     for i in range(16):
-        on=i in(0,3,4,6,8,11,12,14); x=-.10+i*.44; box(x,-2.78,.10,.345,.40,.13,mat('s%d'%i,tuple(c*(.55 if on else .05)+.01 for c in acc),.4,emit=acc if on else None,es=1.5 if on else 0),.045,random.uniform(-.015,.015))
+        on=i in(0,3,4,6,8,11,12,14); a_=-M+L5W+G; x=a_+.165+i*(M-a_-.33)/15; box(x,-2.36,.10,.33,.40,.13,mat('s%d'%i,tuple(c*(.55 if on else .05)+.01 for c in acc),.4,emit=acc if on else None,es=1.5 if on else 0),.045,random.uniform(-.015,.015))
 if ex=='spikes':
     for i in range(13): x=-6.75+i*8.8/12; metals.append(lathe(x,2.83,.10,[(.115,0),(.115,.03),(.098,.045),(.075,.12),(.045,.25),(.006,.40)],chrome,48))
 if ex=='bulbs':
-    for i in range(28): t=2*math.pi*i/28; x,y=wx+3.17*math.cos(t),wy+3.17*math.sin(t); on=i%2==0; lathe(x,y,.12,[(.10,0),(.10,.03),(.085,.04)],steel,32); lathe(x,y,.14,[(.07,0),(.078,.05),(.05,.10),(.004,.115)],mat('bu%d'%i,(.5,.35,.2),.15,emit=acc,es=5 if on else .25),24)
+    for i in range(28): t=2*math.pi*i/28; x,y=wx+3.25*math.cos(t),wy+3.25*math.sin(t); on=i%2==0; lathe(x,y,.12,[(.10,0),(.10,.03),(.085,.04)],steel,32); lathe(x,y,.14,[(.07,0),(.078,.05),(.05,.10),(.004,.115)],mat('bu%d'%i,(.5,.35,.2),.15,emit=acc,es=5 if on else .25),24)
 if ex=='hazard':
     pts=lambda k:[(-7.30+k*.5,-3.98),(-7.05+k*.5,-3.98),(-6.83+k*.5,-3.76),(-7.08+k*.5,-3.76)]
     ym=mat('ym',lin('a3261a'),.5,0,.1,60)

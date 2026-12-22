@@ -1,5 +1,6 @@
 import cairocffi as C, numpy as np, cv2, math, random, sys
 from spec import *
+from grid import WIN
 S=150
 def mix(a,b,t): return tuple(x+(y-x)*t for x,y in zip(a,b))
 class Cv:
