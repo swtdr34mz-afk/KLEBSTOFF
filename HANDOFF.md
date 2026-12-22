@@ -12,8 +12,16 @@ Each pack gets ONE Discord post ("D4WN COLLECTION 1/4" ...), its own section on 
   run their tests, push. `ship.sh` opens the first PR of a new one, `shot.sh`/`pics.sh` make the pictures without building JUCE again.
 - The traced pictures: `design/fxkit/assets` (cases L1 - L5, knobs), made by `scene_assets.py`.
 
+## First listening round (22.12.2026), all fixed
+- Clicks when an effect is switched: `Turn` (20 ms) between effect and delayed input in FxProcessor::run; a host that stops calling
+  is noticed (reset, fade in over the input). D4WN itself switched hard: its tools/engine_patch.cmake crossfades every insert.
+- `Clock` (FxCore.h): the host's position without jitter; engines count with `h.ppq + i * h.beats(sr)`, never with h.bpm alone.
+- Tests that were missing: `pad()` (a held, wide chord - drums hide clicks and grit) and jitter in `run()`; `switching` in tools/snapshot.cpp.
+- BREITWAND never narrows by itself; GLANZSTUECK has no wave shaper any more; LUFTPUMPE has sixteen points; SCHLUCKAUF cuts with
+  crossfades that end on the beat; WACHHUND has a level control instead of a clipper; TIEFGARAGE's sines are pulled more softly.
+
 ## Open
-- Only measured with test signals so far: no real music, no real DAW, nothing tried by hand on Windows or the Mac.
+- The fixes above are measured, not yet heard by ear.
 - Independent final check (plugin-pruefer) before each pack's release.
 - With each pack: homepage section D4WN COLLECTION + cards, manuals, P0RT4L (install all), one Discord post per pack.
 - D4WN: offer them as insert effects; SCHATTENMANN also as a FOLLOW switch in the channel EQ; FETTNAPF next to spec/channel-assistant.
