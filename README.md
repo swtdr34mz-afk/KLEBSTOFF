@@ -14,4 +14,4 @@ Download and manual: https://swtdr34mz-afk.github.io
 
 Build: `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release`
 
-Licence: MPL-2.0 (the plugin built with JUCE: AGPLv3). The lettering is Chakra Petch (SIL Open Font License 1.1).
+By swtdr34mz. MPL-2.0. The lettering is Chakra Petch (SIL Open Font License 1.1).

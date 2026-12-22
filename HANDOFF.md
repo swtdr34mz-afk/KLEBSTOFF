@@ -1,6 +1,15 @@
-# HANDOFF - KLEBSTOFF (and the FX series)
+# HANDOFF - KLEBSTOFF (and the shared part of the D4WN COLLECTION)
 
-Stand 22.12.2026: nur der GUI-Entwurf aller 20 FX-Plugins (`design/fx-series/`), noch kein Plugin-Code.
-Optik freigegeben: minimale Fassung (`design/fx-series/minimal/`), je 4-5 Regler, PRO-Knopf blendet die uebrigen Regler ein (Beispiel klebstoff_pro.jpg). Naechster Schritt: Build- und Auto-Merge-Ablaeufe auf `main`, dann KLEBSTOFF bauen, danach FETTNAPF.
-Vorher in D4WN pruefen, was vom Glue-Kompressor und der Pult-Faerbung wiederverwendbar ist (Branch spec/channel-assistant).
-Layout: ein Raster fuer alle 20 (`design/fx-series/minimal/grid.py`): Raender, Fenster, Regler, Kopfzeile, Logo. Beim Bauen diese Werte nehmen, nichts per Auge schieben.
+The collection: twenty insert effects, one look, four packs (1 dynamics/amber, 2 EQ/cyan, 3 dirt+bass/red, 4 space+movement/pink).
+Each pack gets ONE Discord post ("D4WN COLLECTION 1/4" ...), its own section on the homepage and an "install all" in P0RT4L.
+
+## State
+- v1 is in the first PR (labels hold + test: Windows build to listen to). Release when the sound is approved: take `hold`
+  and `test` off, set `mac`.
+- `fx/` is the master for all twenty: FxCore.h (Spec, Engine, tools, Guard), FxProcessor, FxEditor, FxCanvas.h (display),
+  FxLayout.h (the one grid). `design/fxkit/stamp.py <slug>` writes the shared part, the workflows and the pictures into a repo.
+- The traced pictures: `design/fxkit/scene_assets.py` (needs the design workshop of HEULSUSE), knobs turn by 6/8 pictures.
+
+## Open
+- Not tried in a real DAW, on Windows or the Mac by hand; no real mixes listened to yet.
+- Homepage card, manual, P0RT4L entry, D4WN: with the pack's release.
