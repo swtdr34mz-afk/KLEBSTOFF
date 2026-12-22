@@ -32,14 +32,15 @@ struct Layout {
             const auto &ks = full ? s.pro : s.easy;
             const int n = (int)ks.size();
             if (s.big >= 0) { const float x = s.lay == Lay::L4 ? -bx : bx; out.push_back({s.big, x, by, BR, bl - by, 3.0f, true}); }
-            const float e = M - ring(SR);
+            /* a full row spreads over the whole width, its knobs a little smaller: air between the rings */
+            const float sr = n >= 8 ? 0.46f : n == 7 ? 0.50f : SR, e = M - ring(sr);
             for (int i = 0; i < n; i++) {
-                Knob k{ks[(size_t)i], 0, KY, SR, LY - KY, 2.4f, false};
+                Knob k{ks[(size_t)i], 0, KY, sr, LY - KY, 2.4f, false};
                 if (s.lay == Lay::L3) {
                     if (n <= 4) { k.r = 0.74f; k.x = i < 2 ? -(M - ring(k.r)) : M - ring(k.r); k.y = i % 2 ? -1.25f : 1.55f; k.labelY = -1.34f; }
                     else {      /* eight: two columns on each side */
-                        const int col = i / 2; const float e3 = M - ring(SR), in = e3 - 1.72f;
-                        k.x = col == 0 ? -e3 : col == 1 ? -in : col == 2 ? in : e3; k.y = i % 2 ? -1.25f : 1.55f; k.labelY = LY - KY; k.labelW = 1.6f;
+                        const int col = i / 2; const float e3 = e, in = e3 - 1.85f;
+                        k.x = col == 0 ? -e3 : col == 1 ? -in : col == 2 ? in : e3; k.y = i % 2 ? -1.25f : 1.55f; k.labelY = LY - KY; k.labelW = 1.75f;
                     }
                 } else if (s.lay == Lay::L5) {
                     const float a = -M + l5w + G; const int cols = n > 4 ? 3 : 2;
@@ -48,7 +49,7 @@ struct Layout {
                     k.x = x0 + (x1 - x0) * (float)(i % cols) / (float)(cols - 1); k.y = i / cols ? (n > 4 ? -1.30f : -1.45f) : WT - ring(k.r) - (n > 4 ? 0.1f : 0.0f);
                     k.labelY = n > 4 ? LY - KY : -1.20f; k.labelW = n > 4 ? 2.1f : 2.4f;
                 } else {
-                    const float x0 = s.lay == Lay::L4 ? -bx : -e, x1 = s.lay == Lay::L2 ? bx : e;
+                    const float x0 = s.lay == Lay::L4 && n <= 5 ? -bx : -e, x1 = s.lay == Lay::L2 && n <= 5 ? bx : e;
                     k.x = n > 1 ? x0 + (x1 - x0) * (float)i / (float)(n - 1) : 0;
                     if (n > 1) k.labelW = std::min(3.0f, (x1 - x0) / (float)(n - 1) - 0.14f);
                 }

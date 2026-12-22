@@ -63,6 +63,7 @@ private:
     fx::Delay dry[2];
     juce::AudioBuffer<float> spare;
     fx::Host host;
+    juce::Array<int> keys;                  /* the MIDI keys held, the newest last */
     float thru = 0;                         /* 0: the effect, 1: the delayed input (a short fade between them) */
     float fade = 0.01f;
     int program = 0, maxBlock = 512;

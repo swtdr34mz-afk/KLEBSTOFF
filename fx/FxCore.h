@@ -70,7 +70,7 @@ inline void presetValues(const Spec &s, int preset, float *out)
 }
 
 /* -------------------------------------------------------------------------------- the engine --- */
-struct Host { double bpm = 120.0, ppq = 0.0; bool playing = false; };
+struct Host { double bpm = 120.0, ppq = 0.0; bool playing = false; int note = -1; };   /* note: the last MIDI key still held */
 
 class Engine
 {
@@ -81,6 +81,8 @@ public:
     virtual int latency() const { return 0; }
     /* p: every parameter in its own unit, constant over the block (the engine smooths) */
     virtual void process(float *L, float *R, int n, const float *p, const Host &h) = 0;
+    /* the emergency ceiling: only a limiter that keeps its own word may ask for another one */
+    virtual float top() const { return 0.966f; }
     /* what the display shows (written by the audio thread) */
     std::array<std::atomic<float>, 128> m{};
 };
@@ -98,9 +100,9 @@ public:
         inPeak = std::max(pk, inPeak * std::pow(fall, (float)n));
         return pk;
     }
-    bool outBlock(float *L, float *R, int n)   /* false: the engine must be reset */
+    bool outBlock(float *L, float *R, int n, float ceiling = 0.966f)   /* false: the engine must be reset */
     {
-        const float top = std::max(0.966f, inPeak);
+        const float top = std::max(ceiling, inPeak);
         for (int i = 0; i < n; i++) {
             const float a = std::max(std::fabs(L[i]), std::fabs(R[i]));
             if (!(a < 1.0e6f)) { std::fill(L, L + n, 0.0f); std::fill(R, R + n, 0.0f); g = 1; return false; }
@@ -140,6 +142,61 @@ struct Biquad {
     }
 private:
     static double om(double f, double sr) { return 2 * 3.141592653589793 * std::min(f, sr * 0.49) / sr; }
+};
+
+/* a crossover (Linkwitz-Riley, 24 dB per octave): low + high is the input again, only its phase is turned */
+struct Split {
+    Biquad l1, l2, h1, h2;
+    void set(double f, double sr) { l1.lp(f, 0.70710678, sr); l2 = keep(l2, l1); h1.hp(f, 0.70710678, sr); h2 = keep(h2, h1); }
+    void reset() { l1.reset(); l2.reset(); h1.reset(); h2.reset(); }
+    void operator()(float x, float &lo, float &hi) { lo = l2(l1(x)); hi = h2(h1(x)); }
+    float whole(float x) { float a, b; (*this)(x, a, b); return a + b; }       /* the same turn of the phase, nothing split */
+private:
+    static Biquad keep(Biquad b, const Biquad &c) { b.b0 = c.b0; b.b1 = c.b1; b.b2 = c.b2; b.a1 = c.a1; b.a2 = c.a2; return b; }
+};
+
+/* four times the sample rate for everything that bends the wave (linear phase, 28 samples late) */
+class Over4
+{
+public:
+    static constexpr int latency = 28;
+    Over4()
+    {
+        design(A, 23, 8.5); design(B, 7, 7.0);
+    }
+    void reset() { for (auto *l : {&u1, &d1}) std::fill(l->begin(), l->end(), 0.0f); for (auto *l : {&u2, &d2}) std::fill(l->begin(), l->end(), 0.0f); pu1 = pd1 = pu2 = pd2 = 0; std::fill(hold, hold + 6, 0.0f); hp = 0; }
+    template <class F> float operator()(float x, F &&f)
+    {
+        float a[2], b[4], c[2];
+        up(A, u1, pu1, x, a);
+        up(B, u2, pu2, a[0], b); up(B, u2, pu2, a[1], b + 2);
+        for (auto &v : b) { v = f(v); std::swap(v, hold[hp]); hp = (hp + 1) % 6; }
+        c[0] = down(B, d2, pd2, b[0], b[1]); c[1] = down(B, d2, pd2, b[2], b[3]);
+        return down(A, d1, pd1, c[0], c[1]);
+    }
+private:
+    /* a half band filter of 2 * half + 1 taps, half odd: only the middle (0.5) and every second tap differ from zero */
+    struct Half { int half = 0; std::vector<float> c; };       /* c[k]: the tap at +-(2k + 1) */
+    Half A, B;
+    std::vector<float> u1 = std::vector<float>(128), d1 = u1, u2 = u1, d2 = u1;
+    int pu1 = 0, pd1 = 0, pu2 = 0, pd2 = 0, hp = 0;
+    float hold[6] = {};
+    static double bessel(double x) { double s = 1, t = 1; for (int k = 1; k < 30; k++) { t *= (x / 2 / k) * (x / 2 / k); s += t; } return s; }
+    static void design(Half &h, int half, double beta)
+    {
+        h.half = half; h.c.clear(); double sum = 0;
+        for (int n = 1; n <= half; n += 2) { const double w = bessel(beta * std::sqrt(1 - std::pow((double)n / (half + 1), 2))) / bessel(beta); h.c.push_back((float)(std::sin(3.141592653589793 * n / 2) / (3.141592653589793 * n) * w)); sum += 2 * h.c.back(); }
+        for (auto &c : h.c) c *= (float)(0.5 / sum);
+    }
+    static void push(std::vector<float> &z, int &p, float x) { p = (p + 1) & 63; z[(size_t)p] = z[(size_t)p + 64] = x; }
+    static float fir(const Half &h, const std::vector<float> &z, int p)       /* the newest sample is z[p + 64] */
+    {
+        const float *m = &z[(size_t)(p + 64 - h.half)]; float s = 0;
+        for (size_t k = 0; k < h.c.size(); k++) { const int o = 2 * (int)k + 1; s += h.c[k] * (m[o] + m[-o]); }
+        return s + 0.5f * m[0];
+    }
+    static void up(const Half &h, std::vector<float> &z, int &p, float x, float *o) { push(z, p, 2 * x); o[0] = fir(h, z, p); push(z, p, 0); o[1] = fir(h, z, p); }
+    static float down(const Half &h, std::vector<float> &z, int &p, float a, float b) { push(z, p, a); const float y = fir(h, z, p); push(z, p, b); return y; }
 };
 
 struct Delay {                          /* whole samples: the dry signal beside an engine with latency */

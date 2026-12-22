@@ -127,10 +127,19 @@ void FxProcessor::prepareToPlay(double sr, int block)
     spare.setSize(4, maxBlock);
     fade = 1.0f - (float)std::exp(-1.0 / (0.005 * sr));
     host = {};
+    keys.clearQuick();
+    keys.ensureStorageAllocated(40);
 }
 void FxProcessor::processBlock(juce::AudioBuffer<float> &b, juce::MidiBuffer &midi)
 {
-    for (const auto e : midi) midiLearn.handle(e.getMessage(), *this, false);
+    for (const auto e : midi) {
+        const auto m = e.getMessage();
+        midiLearn.handle(m, *this, false);
+        if (m.isNoteOn()) { keys.removeFirstMatchingValue(m.getNoteNumber()); if (keys.size() < 32) keys.add(m.getNoteNumber()); }
+        if (m.isNoteOff()) keys.removeFirstMatchingValue(m.getNoteNumber());
+        if (m.isAllNotesOff() || m.isAllSoundOff()) keys.clearQuick();
+    }
+    host.note = keys.isEmpty() ? -1 : keys.getLast();
     midi.clear();
     run(b, false);
 }
@@ -161,7 +170,7 @@ void FxProcessor::run(juce::AudioBuffer<float> &b, bool bypassed)
         for (int i = 0; i < n; i++) { dl[i] = dry[0](L[i]); dr[i] = dry[1](R[i]); }
         guard.inBlock(L, R, n);
         engine->process(L, R, n, now.data(), host);
-        if (!guard.outBlock(L, R, n)) engine->reset();
+        if (!guard.outBlock(L, R, n, engine->top())) engine->reset();
         if (bypassed || thru > 1.0e-4f)
             for (int i = 0; i < n; i++) {
                 thru += fade * ((bypassed ? 1.0f : 0.0f) - thru);
