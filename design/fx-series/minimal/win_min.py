@@ -237,7 +237,7 @@ def schlafwagen(v,a):
             t=math.radians(-145+110*i/24); b=i%4==0; line(c,[(X+R*math.cos(t),Y+R*math.sin(t)),(X+(R+(4.5 if b else 2.4))*math.cos(t),Y+(R+(4.5 if b else 2.4))*math.sin(t))],.6,hi,.95 if b else .55)
             if b: txt(c,['20','10','7','5','3','1','0'][i//4],X+(R+9)*math.cos(t),Y+(R+9)*math.sin(t)+2,5.6,'Chakra Petch SemiBold',hi,al=.5)
         t=math.radians(-72); line(c,[(X+21*math.cos(t),Y+21*math.sin(t)),(X+(R+1)*math.cos(t),Y+(R+1)*math.sin(t))],.9,W); txt(c,'GAIN REDUCTION',X,Y-9,4.6,'Chakra Petch SemiBold',hi,.95,al=.5)
-    v.lay(sc,glow=1.0)
+    v.lay(lambda c:(rr(c,A*.27-25,57.2,50,6.6,1.5),c.set_source_rgba(.03,.018,.01,.88),c.fill())); v.lay(sc,glow=1.0)
 def gewaltenteilung(v,a):
     A=v.A; hi=mix(a,W,.6)
     v.lay(lambda c:(grad(c,0,0,0,100,((0,(.035,.05,.075,1)),(1,(.015,.02,.03,1)))),c.paint()))

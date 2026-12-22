@@ -10,9 +10,12 @@ bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; W,H=15.0
 exec(src)
 src=open('/home/claude/HEULSUSE/tools/design/A_parts.py').read(); exec(src[src.index('def turned('):src.index("face=turned(")])
 q=dict([p for p in P if p['slug']==SL][0])
-KEEP=dict(klebstoff=['THRESHOLD','ATTACK','RELEASE','MIX'],hellseher=['RECOVER','TAME','SPEED','MIX'],bandsalat=['WOW','DROPOUTS','HISS','AGE','MIX'],tuersteher=['THRESHOLD','ATTACK','RELEASE','SWING'])
-q['knobs']=KEEP.get(SL,q['knobs'][:5]); q['body']=('powder','17191c'); q['knob']='black'
-if q.get('extra')!='steps': q.pop('extra',None)
+KEEP=dict(fettnapf=['INPUT','TUBE','IRON','OUTPUT'],zahnarzt=['DEPTH','SHARPNESS','DE-ESS','RELEASE','MIX'],wachhund=['LOW','BAND','HIGH','FOLLOW'],blutdruck=['INPUT','ATTACK','OUTPUT','RELEASE'],
+gewaltenteilung=['LOW','MID','HIGH','TIME','DEPTH'],schattenmann=['HARMONIC','WIDTH','SENSE','MIX'],faustschlag=['SUSTAIN','SENSE','CLIP','MIX'],glanzstueck=['WARMTH','PRESENCE','AIR','MIX'],endstation=['GAIN','CLIP','CEILING','RELEASE','LINK'],
+tiefgarage=['SUB','TUNE','DRIVE','MIX'],breitwand=['LOW','LOW MID','HIGH MID','HIGH','OUTPUT'],doppelgaenger=['RATE','DEPTH','SPREAD','MIX'],karussell=['SPEED','PHASER','FLANGER','MIX'],luftpumpe=['RATE','SMOOTH','SWING','MIX'],schluckauf=['SLICE','REPEATS','PITCH','CHANCE','MIX'],
+klebstoff=['THRESHOLD','ATTACK','RELEASE','MIX'],hellseher=['RECOVER','TAME','SPEED','MIX'],bandsalat=['WOW','DROPOUTS','HISS','AGE','MIX'],tuersteher=['THRESHOLD','ATTACK','RELEASE','SWING'])
+q['knobs']=q['knobs'] if os.environ.get('PRO') else KEEP.get(SL,q['knobs'][:5]); q['body']=('powder','17191c'); q['knob']='black'
+if q.get('extra') not in('steps','bulbs'): q.pop('extra',None)
 lin=lambda s:tuple((c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4) for c in hx(s)); acc=lin(q['acc']); bk,bc=q['body']; bcol=lin(bc)
 if bk=='powder': body=mat('b',bcol,.50,0,.10,120,.05)
 if bk=='lacquer': body=mat('b',bcol,.17,0,.015,3,.07,coat=1,dust=.3)
@@ -126,7 +129,7 @@ elif lay=='L3':
         x=[-5.1,-5.1,5.1,5.1][i]; y=[1.20,-1.55][i%2]; knob(x,y,.74,.52,rv(i)); cap(k,x,y-1.34,2.6)
 elif lay=='L5':
     name(-.45,3.05,.74,maxw=5.4); text(q['sub'],-.43,2.33,.125,.23,'ChakraPetch-SemiBold',dimk,'LEFT',1.12)
-    yy=(1.10,-1.02)
+    yy=(1.10,-1.02) if q.get('extra')=='steps' else (.95,-1.62)
     for i,k in enumerate(ks): x=[1.35,4.85][i%2]; y=yy[i//2]; knob(x,y,.56 if q.get('extra')=='steps' else .66,.5,rv(i)); cap(k,x,y-(.98 if q.get('extra')=='steps' else 1.18),2.3)
 ex=q.get('extra')
 ex=q.get('extra')

@@ -20,6 +20,12 @@ def go(q):
         if k==0: c.select_font_face('Chakra Petch',0,1); c.set_font_size(.21*u); e=c.text_extents('?'); c.move_to(x-e[4]/2,Y(ty)+.072*u); c.show_text('?')
         else:
             y=Y(ty); s=.012*u; c.rectangle(x-6*s,y-4*s,8.4*s,8*s); c.fill(); c.arc(x+2.6*s,y-.8*s,2.6*s,-1.4,1.4); c.set_line_width(1.3*s); c.stroke()
+    import os
+    pro=bool(os.environ.get('PRO')); px=X(cx-.98); pw,ph=.62*u,.27*u; c.new_path(); r_=ph/2; y=Y(ty)
+    c.arc(px+pw/2-r_,y,r_,-math.pi/2,math.pi/2); c.arc(px-pw/2+r_,y,r_,math.pi/2,1.5*math.pi); c.close_path(); A_=hx(q['acc'])
+    if pro: c.set_source_rgba(*A_,.95); c.fill()
+    else: c.set_source_rgba(.62,.64,.66,.75); c.set_line_width(.022*u); c.stroke()
+    c.set_source_rgba(*((.05,.05,.06) if pro else (.72,.74,.76)),1); c.select_font_face('Chakra Petch',0,1); c.set_font_size(.175*u); e=c.text_extents('PRO'); c.move_to(px-e[4]/2,y+.06*u); c.show_text('PRO')
     b=np.frombuffer(su.get_data(),np.uint8).reshape(h,su.get_stride()//4,4)[:,:w].astype(np.float32)/255; im=im*(1-b[...,3:])+b[...,:3]
     bg=np.full_like(im,.035); im=im*a+bg*(1-a)
     cv2.imwrite(f"min/{q['slug']}.png",(np.clip(im,0,1)*255+.5).astype(np.uint8))
