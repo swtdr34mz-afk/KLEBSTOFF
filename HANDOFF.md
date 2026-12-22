@@ -5,7 +5,7 @@ Each pack gets ONE Discord post ("D4WN COLLECTION 1/4" ...), its own section on 
 
 ## State (22.12.2026)
 - All twenty are built: each repo has PR #1 (branch v1) with the labels hold + test: a Windows build to listen to.
-  Release of a pack: when the sound is approved, take `hold` and `test` off, set `mac` - merge and release 1.0 follow.
+  Release of a pack: when the sound is approved, take `test` off, then `hold`, set `mac` - merge and release 1.0 follow.
 - `fx/` is the master for all twenty and must be identical everywhere: FxCore.h (Spec, Engine, tools, Over4, Split, Guard),
   FxStft.h (spectrum), FxProcessor, FxEditor (knobs, steps, bulbs, presets, PRO), FxCanvas.h (display), FxLayout.h (the one grid).
 - A change in fx/: here first, then `design/fxkit/stamp.py <slug> ...` writes it into the other clones (/home/claude/<slug>),

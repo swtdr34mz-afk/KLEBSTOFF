@@ -33,8 +33,8 @@ def build_yml(file,code):
     s=s.replace('Dreckschleuder_artefacts','Plugin_artefacts').replace('auval -v aumf Drck','auval -v aumf '+code).replace('the code Drck','the code '+code).replace('DRECKSCHLEUDER',file)
     # a version to listen to: Windows alone
     s=s.replace("""        run: |
-          # a private repo builds no Mac""","""          # a version to listen to (label 'test', with 'hold'): Windows alone; add 'mac' afterwards for the full build
-          TEST_ONLY: ${{ (contains(github.event.pull_request.labels.*.name, 'test') && !contains(github.event.pull_request.labels.*.name, 'mac')) && 'true' || 'false' }}
+          # a private repo builds no Mac""","""          # a version to listen to (label 'test', with 'hold'): Windows alone, whatever else is set; take it off for the full build
+          TEST_ONLY: ${{ contains(github.event.pull_request.labels.*.name, 'test') && 'true' || 'false' }}
         run: |
           # a private repo builds no Mac""",1)
     s=s.replace("""          if [ "$ONLY_MAC" = true ]; then m=""","""          if [ "$TEST_ONLY" = true ]; then WANT_MAC=false; m='[{"os": "windows-latest", "name": "Windows"}]'
