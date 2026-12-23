@@ -31,6 +31,8 @@ def w(p,s):
 def build_yml(file,code):
     s=open(f'{D}/.github/workflows/build.yml').read()
     s=s.replace('Dreckschleuder_artefacts','Plugin_artefacts').replace('auval -v aumf Drck','auval -v aumf '+code).replace('the code Drck','the code '+code).replace('DRECKSCHLEUDER',file)
+    # a package server that hangs held up a release for 20 minutes (23.12.2026): give up after 4 minutes and ask again
+    s=s.replace("run: sudo apt-get update -qq && sudo apt-get install -y -qq $LINUX_DEPS","run: for i in 1 2 3; do sudo timeout 240 sh -c \"apt-get update -qq && apt-get install -y -qq $LINUX_DEPS\" && exit 0; sleep 5; done; exit 1",1)
     # a version to listen to: Windows alone
     s=s.replace("""        run: |
           # a private repo builds no Mac""","""          # a version to listen to (label 'test', with 'hold'): Windows alone, whatever else is set; take it off for the full build
