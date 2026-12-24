@@ -22,7 +22,7 @@ The collection: twenty insert effects, one look, four packs (1 dynamics/amber, 2
   crossfades that end on the beat; WACHHUND has a level control instead of a clipper; TIEFGARAGE's sines are pulled more softly.
 
 ## Common change of 24.12.2026 (branch common/ring-on in all twenty)
-- `Engine::tail()` (1 s; BANDSALAT 9, TIEFGARAGE 10), checked in tests/engine_tests.cpp; PRO follows a loaded state (`built`); `~FxKnob` closes its gesture;
+- `Engine::tail()` (1 s; BANDSALAT 9, TIEFGARAGE and SCHLUCKAUF 10), checked in tests/engine_tests.cpp; PRO follows a loaded state (`built`); `~FxKnob` closes its gesture;
   `Keys` in FxProcessor.h. `Rest` is now in all twenty.
 
 ## Open
