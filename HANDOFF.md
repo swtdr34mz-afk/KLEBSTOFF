@@ -16,10 +16,14 @@ The collection: twenty insert effects, one look, four packs (1 dynamics/amber, 2
   is noticed (reset, fade in over the input). D4WN itself switched hard: its tools/engine_patch.cmake crossfades every insert.
 - `Clock` (FxCore.h): the host's position without jitter; engines count with `h.ppq + i * h.beats(sr)`, never with h.bpm alone.
 - `Rest` (FxCore.h): song stopped = the steps run while something is heard, rest after a bar of silence, begin on step 1 with the first
-  sound. In KLEBSTOFF, TUERSTEHER, LUFTPUMPE, SCHLUCKAUF; the other sixteen count no steps and get it with the next common change (stamp.py).
+  sound. In KLEBSTOFF, TUERSTEHER, LUFTPUMPE, SCHLUCKAUF; since 24.12.2026 in the shared part of all twenty.
 - Tests that were missing: `pad()` (a held, wide chord - drums hide clicks and grit) and jitter in `run()`; `switching` in tools/snapshot.cpp.
 - BREITWAND never narrows by itself; GLANZSTUECK has no wave shaper any more; LUFTPUMPE has sixteen points; SCHLUCKAUF cuts with
   crossfades that end on the beat; WACHHUND has a level control instead of a clipper; TIEFGARAGE's sines are pulled more softly.
+
+## Common change of 24.12.2026 (branch common/ring-on in all twenty)
+- `Engine::tail()` (1 s; BANDSALAT 9, TIEFGARAGE and SCHLUCKAUF 10), checked in tests/engine_tests.cpp; PRO follows a loaded state (`built`); `~FxKnob` closes its gesture;
+  `Keys` in FxProcessor.h. `Rest` is now in all twenty.
 
 ## Open
 - The fixes above are measured, not yet heard by ear.
